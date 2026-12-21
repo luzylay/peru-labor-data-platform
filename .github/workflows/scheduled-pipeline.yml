@@ -39,6 +39,9 @@ jobs:
           dbt build --project-dir dbt_project --profiles-dir dbt_project --no-send-anonymous-usage-stats
           dbt docs generate --project-dir dbt_project --profiles-dir dbt_project --no-send-anonymous-usage-stats
 
+      - name: Run governed Text-to-SQL security and accuracy evals
+        run: python -m text_to_sql.evals
+
       - name: Upload auditable run artifacts
         if: always()
         uses: actions/upload-artifact@v4
@@ -47,6 +50,8 @@ jobs:
           retention-days: 30
           path: |
             logs/audit/ingestion_audit.jsonl
+            logs/audit/eval_queries_audit.jsonl
+            logs/audit/text_to_sql_eval_report.json
             dbt_project/target/run_results.json
             dbt_project/target/manifest.json
             dbt_project/target/catalog.json

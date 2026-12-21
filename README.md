@@ -4,12 +4,12 @@ End-to-end cloud-native, security-first data platform and analytics engineering 
 
 ## Live Dashboard (Google Data Studio)
 
-- **Interactive Executive Report (INEI EPEN 2026 — Lima Metropolitana):** [Open Google Data Studio Dashboard](https://datastudio.google.com/reporting/dd298d5d-d447-422e-b601-d28b2cfcef70)
+- **Interactive Executive Report (INEI EPEN 2026, Lima Metropolitana):** [Open Google Data Studio Dashboard](https://datastudio.google.com/reporting/dd298d5d-d447-422e-b601-d28b2cfcef70)
 - **Data Source:** Live BigQuery Sandbox Gold marts (`epen_gold.mart_labor_kpis_region` & `epen_gold.mart_labor_kpis_demographics`, 20,609 official INEI 2026 survey records).
 
 ## Overview
 
-Public labor market datasets in Peru (INEI's *Encuesta Permanente de Empleo Nacional* — EPEN) are published as raw, coded microdata files that require rigorous cleaning, expansion-factor weighting, and governance before supporting policy analysis or business intelligence.
+Public labor market datasets in Peru (INEI's *Encuesta Permanente de Empleo Nacional*, EPEN) are published as raw, coded microdata files that require rigorous cleaning, expansion-factor weighting, and governance before supporting policy analysis or business intelligence.
 
 This platform implements a reproducible, auditable, zero-billing-friendly data engineering workflow:
 
@@ -88,12 +88,12 @@ peru-labor-data-platform/
 
 ## Roadmap Status
 
-- [x] **Phase 1 — Foundation, Security & Auditable Ingestion:** CI pipeline, SHA-256 lineage, JSONL audit logging, fail-fast config, Bandit (`S`) rules, and official INEI EPEN adapter.
-- [x] **Phase 2 — Analytics Engineering (dbt):** Portable Silver, Intermediate, and Gold models with enforced contracts, SQLFluff linting, and 51/51 passing data tests across DuckDB and BigQuery.
-- [x] **Phase 3 — Cloud Deployment, Orchestration & BI:** Live BigQuery Sandbox deployment (20,609 real 2026 INEI records), live Google Data Studio dashboard, non-root Dockerfile, scheduled GitHub Actions orchestration, and OpenTofu/Terraform GCP IaC blueprint.
-- [x] **Phase 4 — Governed Text-to-SQL & Automated Evals:** Gold-only schema grounding, sandboxed read-only executor, JSONL query auditing, and 10/10 automated security benchmark integrated in CI.
+- [x] **Phase 1: Foundation, Security & Auditable Ingestion.** CI pipeline, SHA-256 lineage, JSONL audit logging, fail-fast config, Bandit (`S`) rules, and official INEI EPEN adapter.
+- [x] **Phase 2: Analytics Engineering (dbt).** Portable Silver, Intermediate, and Gold models with enforced contracts, SQLFluff linting, and 51/51 passing data tests across DuckDB and BigQuery.
+- [x] **Phase 3: Cloud Deployment, Orchestration & BI.** Live BigQuery Sandbox deployment (20,609 real 2026 INEI records), live Google Data Studio dashboard, non-root Dockerfile, scheduled GitHub Actions orchestration, and OpenTofu/Terraform GCP IaC blueprint.
+- [x] **Phase 4: Governed Text-to-SQL & Automated Evals.** Gold-only schema grounding, sandboxed read-only executor, JSONL query auditing, and 10/10 automated security benchmark integrated in CI.
 
-## Quickstart (Local Development — \$0 Cost)
+## Quickstart (Local Development, \$0 Cost)
 
 1. Clone the repository and create a virtual environment:
 

@@ -1,0 +1,15 @@
+# Copy this file to ~/.dbt/profiles.yml or dbt_project/profiles.yml (gitignored)
+# Never commit real service account keys or credentials.
+
+peru_labor_data_platform:
+  target: dev
+  outputs:
+    dev:
+      type: bigquery
+      method: service-account
+      project: "{{ env_var('GCP_PROJECT_ID') }}"
+      dataset: "{{ env_var('BQ_DATASET_SILVER', 'epen_silver') }}"
+      threads: 4
+      timeout_seconds: 300
+      location: "{{ env_var('GCP_LOCATION', 'US') }}"
+      keyfile: "{{ env_var('GOOGLE_APPLICATION_CREDENTIALS') }}"

@@ -221,3 +221,30 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Project-specific ignores (Data Platform, dbt, GCP, Local Data)
+.env
+.env.*
+!.env.example
+
+# GCP credentials and service account keys
+credentials/
+*service-account*.json
+*gcp-key*.json
+
+# dbt artifacts and profiles
+dbt_project/target/
+dbt_project/dbt_packages/
+dbt_project/logs/
+dbt_project/profiles.yml
+profiles.yml
+
+# Local datasets and DuckDB files
+data/raw/*.csv
+data/raw/*.parquet
+data/raw/*.zip
+data/processed/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+*.duckdb
+*.duckdb.wal

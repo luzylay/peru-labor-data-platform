@@ -241,6 +241,7 @@ profiles.yml
 
 # Local datasets, audit logs, and DuckDB files
 logs/
+Datos Abiertos Perú (EPEN)/
 data/raw/*.csv
 data/raw/*.parquet
 data/raw/*.zip

@@ -8,6 +8,7 @@ credentials/
 *service-account*.json
 *gcp-key*.json
 logs/
+Datos Abiertos Perú (EPEN)/
 data/raw/*.csv
 data/raw/*.parquet
 data/processed/*

@@ -1,28 +1,34 @@
 # Peru Labor Data Platform
 
-End-to-end cloud-native data platform and analytics engineering pipeline for Peru's open labor and regulatory datasets (INEI EPEN), built with GCP BigQuery, dbt, automated data quality checks, and a governed Text-to-SQL AI assistant.
+End-to-end cloud-native, security-first data platform and analytics engineering pipeline for Peru's open labor datasets (**INEI EPEN**), built with **GCP BigQuery**, **DuckDB**, **dbt**, automated security/data quality checks, a live **Google Data Studio** dashboard, and a governed **Text-to-SQL** assistant.
+
+## Live Dashboard (Google Data Studio)
+
+- **Interactive Executive Report (INEI EPEN 2026 — Lima Metropolitana):** [Open Google Data Studio Dashboard](https://datastudio.google.com/reporting/dd298d5d-d447-422e-b601-d28b2cfcef70)
+- **Data Source:** Live BigQuery Sandbox Gold marts (`epen_gold.mart_labor_kpis_region` & `epen_gold.mart_labor_kpis_demographics`, 20,609 official INEI 2026 survey records).
 
 ## Overview
 
-Public labor market datasets in Peru (such as INEI's Encuesta Permanente de Empleo Nacional - EPEN) are published as raw, fragmented files that require significant cleaning before they can support policy analysis, workforce research, or business intelligence.
+Public labor market datasets in Peru (INEI's *Encuesta Permanente de Empleo Nacional* — EPEN) are published as raw, coded microdata files that require rigorous cleaning, expansion-factor weighting, and governance before supporting policy analysis or business intelligence.
 
-This platform solves that problem by implementing a reproducible, production-oriented data engineering workflow:
+This platform implements a reproducible, auditable, zero-billing-friendly data engineering workflow:
 
-1. Automated ingestion and schema validation into a Bronze layer (local Parquet/DuckDB for development, Google Cloud Storage / BigQuery for production).
-2. Modular SQL transformations and data quality testing with dbt across Staging (Silver) and Marts (Gold) layers.
-3. Continuous Integration (GitHub Actions) for Python linting, unit tests, and SQL governance.
-4. A governed, read-only Text-to-SQL assistant that enables natural language querying over curated Gold marts with strict SQL safety guardrails and evaluation metrics.
+1. **Auditable Ingestion (Bronze):** Official INEI EPEN Modulo 76 ZIP/CSV adapter (`ingestion/inei_epen_adapter.py`) and direct Parquet-to-BigQuery Sandbox loader (`ingestion/bq_loader.py`) with SHA-256 cryptographic lineage and append-only JSONL audit trails.
+2. **Portable Analytics Engineering (Silver → Intermediate → Gold):** Modular dbt models running identically on **DuckDB** (local/CI) and **BigQuery** (cloud) with enforced schema contracts (`int64`, `string`, `numeric`), expansion-factor weighted KPIs, and **51 automated data quality checks**.
+3. **DevSecOps & CI/CD (GitHub Actions):** Least-privilege workflows (`permissions: contents: read`) running `pip-audit` (CVE scanning), `ruff` (Bandit `S` security rules), `sqlfluff` (SQL linting), `pytest`, `dbt build`, and scheduled weekly orchestration with 30-day audit artifact retention.
+4. **Governed Text-to-SQL & Automated Evals:** Read-only SQL guardrails, Gold-only schema grounding, sandboxed DuckDB execution (`read_only=True`, `enable_external_access=False`), JSONL query auditing, and an automated **10/10** security & accuracy benchmark (**100% adversarial block rate**).
 
 ## Architecture
 
 ```mermaid
 flowchart LR
-    A["Open Data Sources (INEI EPEN / Public APIs)"] --> B["Ingestion Layer (Python + Pydantic)"]
-    B --> C["Bronze Layer (GCS / Raw BigQuery)"]
-    C --> D["Silver Layer (dbt Staging & Cleaning)"]
-    D --> E["Gold Layer (dbt Marts & KPIs)"]
-    E --> F["BI Dashboards (Looker Studio / Power BI)"]
-    E --> G["Governed Text-to-SQL Assistant (Read-Only Guardrails + Evals)"]
+    A["INEI EPEN Open Data (ZIP / CSV)"] --> B["Auditable Ingestion (Python + Pydantic + SHA-256)"]
+    B --> C["Bronze Layer (Parquet / BigQuery epen_bronze)"]
+    C --> D["Silver Layer (dbt stg_epen_empleo + PII-free)"]
+    D --> E["Intermediate Layer (dbt int_epen_pea_enriched)"]
+    E --> F["Gold Layer (dbt Marts + Enforced Contracts)"]
+    F --> G["BI Dashboard (Google Data Studio)"]
+    F --> H["Governed Text-to-SQL (Read-Only Sandbox + Evals + Audit Log)"]
 ```
 
 ## Tech Stack
@@ -30,10 +36,12 @@ flowchart LR
 | Layer | Technologies |
 | :--- | :--- |
 | Language & Validation | Python 3.11+, Pydantic, Pandas, PyArrow |
-| Data Warehouse & Local Dev | Google Cloud BigQuery, GCS, DuckDB |
-| Transformation & Data Quality | dbt (dbt-bigquery / dbt-duckdb), SQL |
-| Governed AI Layer | Read-only SQL Guardrails, Text-to-SQL Evaluation Suite |
-| CI/CD & Quality | GitHub Actions, Pytest, Ruff |
+| Data Warehouse & Local Dev | Google Cloud BigQuery (Sandbox), DuckDB, Parquet |
+| Transformation & Data Quality | dbt (`dbt-bigquery` / `dbt-duckdb`), Enforced Contracts, SQLFluff |
+| Security & Auditability | SHA-256 Lineage, Append-Only JSONL Audit Logs, `pip-audit`, Ruff (Bandit `S`), Non-Root Docker |
+| Infrastructure as Code | OpenTofu / Terraform (`infra/gcp/`) with Least-Privilege IAM |
+| BI & Governed AI Layer | Google Data Studio, Read-Only SQL Guardrails, Gold Schema Grounding, Automated Evals |
+| CI/CD & Orchestration | GitHub Actions (`ci.yml`, `scheduled-pipeline.yml`), Pytest |
 
 ## Repository Structure
 
@@ -41,39 +49,51 @@ flowchart LR
 peru-labor-data-platform/
 |-- .github/
 |   `-- workflows/
-|       `-- ci.yml                # Lint and unit test pipeline
-|-- data/
-|   |-- raw/                      # Local raw files (gitignored)
-|   `-- processed/                # Local processed Parquet files (gitignored)
+|       |-- ci.yml                     # Security audit, lint, tests, dbt build & Text-to-SQL evals
+|       `-- scheduled-pipeline.yml     # Weekly scheduled Medallion run + 30-day audit artifacts
 |-- dbt_project/
+|   |-- macros/                        # Portable DuckDB/BigQuery types & schema routing
 |   |-- models/
-|   |   |-- staging/              # Silver layer: cleaned, typed models
-|   |   |-- intermediate/         # Reusable business logic
-|   |   `-- marts/                # Gold layer: analytics-ready tables
+|   |   |-- staging/                   # Silver: stg_epen_empleo + Bronze source lineage tests
+|   |   |-- intermediate/              # Intermediate: int_epen_pea_enriched (ephemeral)
+|   |   `-- marts/                     # Gold: mart_labor_kpis_region & mart_labor_kpis_demographics
+|   |-- tests/                         # Singular grain-uniqueness & KPI range tests
 |   |-- dbt_project.yml
 |   `-- profiles.example.yml
 |-- docs/
-|   `-- architecture.md           # Architecture Decision Records (ADRs)
+|   `-- architecture.md                # Architecture Decision Records (ADR-001 to ADR-003)
+|-- infra/
+|   `-- gcp/                           # OpenTofu/Terraform least-privilege GCP blueprint
 |-- ingestion/
-|   |-- config.py                 # Environment and GCP configuration
-|   `-- epen_loader.py            # INEI EPEN ingestion and validation
+|   |-- audit.py                       # SHA-256 hashing & append-only JSONL audit logger
+|   |-- bq_loader.py                   # Direct Parquet-to-BigQuery Sandbox loader (no GCS required)
+|   |-- config.py                      # Fail-fast Pydantic settings
+|   |-- epen_loader.py                 # Auditable CSV-to-Parquet Bronze loader
+|   |-- inei_epen_adapter.py           # Official INEI EPEN Modulo 76 ZIP/CSV mapper
+|   `-- sample_data.py                 # Deterministic PII-free synthetic dataset for CI
 |-- text_to_sql/
-|   `-- guardrails.py             # Read-only SQL validator and safety checks
-|-- tests/
-|   `-- test_guardrails.py        # Unit tests for SQL safety guardrails
+|   |-- audit.py                       # Append-only JSONL query audit trail
+|   |-- evals.py                       # Automated benign + adversarial security benchmark
+|   |-- executor.py                    # Sandboxed read-only DuckDB executor (Gold allowlist)
+|   |-- guardrails.py                  # Defense-in-depth SQL validator
+|   `-- schema_catalog.py              # Gold-only schema grounding catalog
+|-- tests/                             # 37 automated unit & integration tests
+|-- .dockerignore
 |-- .env.example
+|-- .sqlfluff
+|-- Dockerfile                         # Hardened non-root container image
 |-- pyproject.toml
 `-- README.md
 ```
 
-## Roadmap
+## Roadmap Status
 
-- **Phase 1 - Foundation & Ingestion:** Repository setup, CI pipeline, SQL safety guardrails, and INEI EPEN Bronze ingestion script.
-- **Phase 2 - Analytics Engineering (dbt):** Staging, intermediate, and mart models with automated dbt schema tests (`not_null`, `unique`, `accepted_values`).
-- **Phase 3 - Cloud Deployment & Orchestration:** BigQuery deployment, scheduled ingestion runs, and Looker Studio / Power BI semantic layer.
-- **Phase 4 - Governed Text-to-SQL & Evals:** Natural language to BigQuery SQL interface with read-only enforcement, schema grounding, and an automated evaluation benchmark.
+- [x] **Phase 1 — Foundation, Security & Auditable Ingestion:** CI pipeline, SHA-256 lineage, JSONL audit logging, fail-fast config, Bandit (`S`) rules, and official INEI EPEN adapter.
+- [x] **Phase 2 — Analytics Engineering (dbt):** Portable Silver, Intermediate, and Gold models with enforced contracts, SQLFluff linting, and 51/51 passing data tests across DuckDB and BigQuery.
+- [x] **Phase 3 — Cloud Deployment, Orchestration & BI:** Live BigQuery Sandbox deployment (20,609 real 2026 INEI records), live Google Data Studio dashboard, non-root Dockerfile, scheduled GitHub Actions orchestration, and OpenTofu/Terraform GCP IaC blueprint.
+- [x] **Phase 4 — Governed Text-to-SQL & Automated Evals:** Gold-only schema grounding, sandboxed read-only executor, JSONL query auditing, and 10/10 automated security benchmark integrated in CI.
 
-## Quickstart (Local Development)
+## Quickstart (Local Development — \$0 Cost)
 
 1. Clone the repository and create a virtual environment:
 
@@ -85,7 +105,7 @@ python -m venv .venv
 source .venv/bin/activate
 ```
 
-2. Install dependencies (local development with DuckDB, dbt, SQLFluff, and pip-audit):
+2. Install dependencies (local development with DuckDB, dbt, SQLFluff, and `pip-audit`):
 
 ```bash
 pip install -e ".[dev,local]"
@@ -98,7 +118,7 @@ cp .env.example .env
 cp dbt_project/profiles.example.yml dbt_project/profiles.yml
 ```
 
-4. Run security audits, linting, tests, and the full local Medallion pipeline (\$0 cost):
+4. Run security audits, linting, tests, the local Medallion pipeline, and Text-to-SQL evals:
 
 ```bash
 pip-audit --skip-editable
@@ -107,6 +127,7 @@ sqlfluff lint dbt_project/models dbt_project/tests
 pytest -v
 python -m ingestion.sample_data
 dbt build --project-dir dbt_project --profiles-dir dbt_project --no-send-anonymous-usage-stats
+python -m text_to_sql.evals
 ```
 
 5. Optional containerized execution (non-root Docker image):
@@ -116,7 +137,10 @@ docker build -t peru-labor-data-platform:local .
 docker run --rm peru-labor-data-platform:local
 ```
 
-6. Optional GCP deployment blueprint: see [infra/gcp/README.md](infra/gcp/README.md) (OpenTofu / Terraform with least-privilege IAM).
+6. Optional GCP BigQuery Sandbox / Cloud deployment:
+   - Load Bronze Parquet directly to BigQuery Sandbox: `python -m ingestion.bq_loader`
+   - Run dbt against BigQuery Sandbox: `dbt build --target bigquery_sandbox --project-dir dbt_project --profiles-dir dbt_project`
+   - Full IaC blueprint: see [infra/gcp/README.md](infra/gcp/README.md) (OpenTofu / Terraform with least-privilege IAM).
 
 ## License
 

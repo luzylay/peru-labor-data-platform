@@ -22,8 +22,8 @@ COPY ingestion ./ingestion
 COPY text_to_sql ./text_to_sql
 COPY dbt_project ./dbt_project
 
-# Upgrade pip to mitigate known CVEs and install runtime + local dbt-duckdb
-RUN python -m pip install --upgrade pip \
+# Upgrade pip and setuptools to mitigate known CVEs and install runtime + local dbt-duckdb
+RUN python -m pip install --upgrade pip setuptools \
     && pip install --no-cache-dir ".[local]" \
     && cp dbt_project/profiles.example.yml dbt_project/profiles.yml \
     && mkdir -p data/raw data/processed logs/audit \

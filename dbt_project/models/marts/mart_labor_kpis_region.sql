@@ -1,5 +1,5 @@
-with silver as (
-    select * from {{ ref('stg_epen_empleo') }}
+with enriched as (
+    select * from {{ ref('int_epen_pea_enriched') }}
 ),
 
 aggregated as (
@@ -8,46 +8,38 @@ aggregated as (
         cast(survey_quarter as integer) as survey_quarter,
         cast(region_name as varchar) as region_name,
         cast(count(*) as bigint) as sample_records,
+        cast(sum(is_employed) as bigint) as employed_records,
+        cast(sum(is_unemployed) as bigint) as unemployed_records,
         cast(
-            sum(case when employment_status = 'Ocupado' then 1 else 0 end)
-            as bigint
-        ) as employed_records,
-        cast(
-            sum(case when employment_status = 'Desocupado' then 1 else 0 end)
-            as bigint
-        ) as unemployed_records,
+            round(sum(is_pea * expansion_factor), 2)
+            as double
+        ) as weighted_pea_population,
         cast(
             round(
-                100.0 * sum(
-                    case
-                        when employment_status = 'Ocupado' and formality_status = 'Informal'
-                        then 1 else 0
-                    end
-                ) / nullif(sum(case when employment_status = 'Ocupado' then 1 else 0 end), 0),
+                100.0 * sum(is_informal * expansion_factor)
+                / nullif(sum(is_employed * expansion_factor), 0),
                 2
             )
             as double
         ) as informality_rate_pct,
         cast(
             round(
-                100.0 * sum(case when employment_status = 'Desocupado' then 1 else 0 end)
-                / nullif(
-                    sum(case when employment_status in ('Ocupado', 'Desocupado') then 1 else 0 end),
-                    0
-                ),
+                100.0 * sum(is_unemployed * expansion_factor)
+                / nullif(sum(is_pea * expansion_factor), 0),
                 2
             )
             as double
         ) as unemployment_rate_pct,
         cast(
             round(
-                avg(case when employment_status = 'Ocupado' then monthly_income_pen end),
+                sum(weighted_income_pen)
+                / nullif(sum(is_employed * expansion_factor), 0),
                 2
             )
             as double
         ) as avg_monthly_income_pen,
         cast(max(_ingested_at_utc) as varchar) as latest_ingested_at_utc
-    from silver
+    from enriched
     group by 1, 2, 3
 )
 

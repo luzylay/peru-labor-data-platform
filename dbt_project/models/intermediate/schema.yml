@@ -1,0 +1,30 @@
+version: 2
+
+models:
+  - name: int_epen_pea_enriched
+    description: >
+      Intermediate ephemeral model applying INEI EPEN business logic:
+      PEA flags, standard age brackets, and expansion-factor weighted income.
+    columns:
+      - name: record_id
+        tests:
+          - not_null
+          - unique
+      - name: age_group
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["14-24", "25-44", "45+"]
+      - name: is_pea
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [0, 1]
+      - name: expansion_factor
+        tests:
+          - not_null
+      - name: _source_sha256
+        tests:
+          - not_null

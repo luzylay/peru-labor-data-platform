@@ -33,6 +33,9 @@ jobs:
       - name: Run Ruff linter and Bandit security checks
         run: ruff check .
 
+      - name: Run SQLFluff linter on dbt SQL models and tests
+        run: sqlfluff lint dbt_project/models dbt_project/tests
+
       - name: Run unit and integration tests
         run: pytest -v
 

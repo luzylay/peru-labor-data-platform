@@ -21,9 +21,10 @@ cleaned as (
         cast(_source_file as varchar) as _source_file,
         cast(_source_sha256 as varchar) as _source_sha256
     from source_data
-    where record_id is not null
-      and cast(edad as integer) >= 14
-      and cast(ingreso_mensual as double) >= 0
+    where
+        record_id is not null
+        and cast(edad as integer) >= 14
+        and cast(ingreso_mensual as double) >= 0
 )
 
 select * from cleaned

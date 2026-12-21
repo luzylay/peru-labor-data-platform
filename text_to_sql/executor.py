@@ -18,6 +18,8 @@ DEFAULT_GOLD_ALLOWLIST: frozenset[str] = frozenset(
     {
         "mart_labor_kpis_region",
         "main.mart_labor_kpis_region",
+        "mart_labor_kpis_demographics",
+        "main.mart_labor_kpis_demographics",
     }
 )
 DEFAULT_MAX_ROWS = 500

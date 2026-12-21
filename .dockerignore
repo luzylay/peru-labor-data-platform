@@ -1,0 +1,25 @@
+# Exclude secrets, virtual environments, git metadata, and local runtime artifacts
+.git
+.github
+.venv
+.env
+.env.*
+credentials/
+*service-account*.json
+*gcp-key*.json
+logs/
+data/raw/*.csv
+data/raw/*.parquet
+data/processed/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+dbt_project/target/
+dbt_project/dbt_packages/
+dbt_project/logs/
+dbt_project/profiles.yml
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+tests/
+infra/

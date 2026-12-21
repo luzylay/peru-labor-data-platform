@@ -85,24 +85,38 @@ python -m venv .venv
 source .venv/bin/activate
 ```
 
-2. Install dependencies:
+2. Install dependencies (local development with DuckDB, dbt, SQLFluff, and pip-audit):
 
 ```bash
-pip install -e ".[dev]"
+pip install -e ".[dev,local]"
 ```
 
-3. Copy the environment template:
+3. Copy the environment and dbt profile templates:
 
 ```bash
 cp .env.example .env
+cp dbt_project/profiles.example.yml dbt_project/profiles.yml
 ```
 
-4. Run linting and tests:
+4. Run security audits, linting, tests, and the full local Medallion pipeline (\$0 cost):
 
 ```bash
+pip-audit --skip-editable
 ruff check .
-pytest
+sqlfluff lint dbt_project/models dbt_project/tests
+pytest -v
+python -m ingestion.sample_data
+dbt build --project-dir dbt_project --profiles-dir dbt_project --no-send-anonymous-usage-stats
 ```
+
+5. Optional containerized execution (non-root Docker image):
+
+```bash
+docker build -t peru-labor-data-platform:local .
+docker run --rm peru-labor-data-platform:local
+```
+
+6. Optional GCP deployment blueprint: see [infra/gcp/README.md](infra/gcp/README.md) (OpenTofu / Terraform with least-privilege IAM).
 
 ## License
 

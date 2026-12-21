@@ -44,3 +44,25 @@ Because the platform ingests official public labor statistics and exposes an AI-
 
 - Any Bronze record or AI-generated query can be audited back to its exact input file hash or actor/timestamp.
 - Additional guardrail rules may require updating the allowlist when new Gold marts are added.
+
+---
+
+## ADR-003: Zero-Cost Cloud-Ready Orchestration and Least-Privilege IaC
+
+- **Date:** 2026-12-20
+- **Status:** Accepted
+
+### Context
+
+Contributors and reviewers need to run, orchestrate, and audit the complete Medallion pipeline without incurring cloud billing or requiring credit-card-backed GCP accounts, while keeping a production-grade deployment blueprint ready for GCP.
+
+### Decision
+
+1. **Zero-Cost Scheduled Orchestration:** Use GitHub Actions (`scheduled-pipeline.yml`) with `permissions: contents: read` to execute dependency audits (`pip-audit`), Bronze ingestion, `dbt build`, and `dbt docs generate`, archiving immutable run artifacts (`ingestion_audit.jsonl`, `run_results.json`, `manifest.json`, `catalog.json`) for 30 days.
+2. **Hardened Non-Root Container:** Package the runtime in a minimal `python:3.11-slim` `Dockerfile` running as an unprivileged user (`appuser`, UID 10001) with strict `.dockerignore` exclusions.
+3. **Declarative Least-Privilege GCP Blueprint:** Codify optional GCS, BigQuery, and 3 isolated Service Accounts (`ingestion`, `dbt`, `text_to_sql` read-only on Gold) in OpenTofu/Terraform (`infra/gcp/`) without requiring live cloud provisioning during local development.
+
+### Consequences
+
+- Full CI/CD, scheduled orchestration, and containerized execution run at \$0 cost.
+- Transitioning to production GCP requires only `tofu apply` and configuring Workload Identity Federation (OIDC).

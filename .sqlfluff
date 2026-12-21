@@ -7,6 +7,10 @@ exclude_rules = AM04, ST06
 [sqlfluff:templater:jinja:macros]
 dbt_ref = {% macro ref(model_ref) %}{{ model_ref }}{% endmacro %}
 dbt_source = {% macro source(source_name, table_name) %}{{ source_name }}.{{ table_name }}{% endmacro %}
+dbt_type_string = {% macro type_string() %}varchar{% endmacro %}
+dbt_type_int = {% macro type_int() %}integer{% endmacro %}
+dbt_type_bigint = {% macro type_bigint() %}bigint{% endmacro %}
+dbt_type_float = {% macro type_float() %}double{% endmacro %}
 
 [sqlfluff:rules:capitalisation.keywords]
 capitalisation_policy = lower

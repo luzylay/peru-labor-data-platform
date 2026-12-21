@@ -22,6 +22,7 @@ models:
           - accepted_values:
               arguments:
                 values: [0, 1]
+                quote: false
       - name: expansion_factor
         tests:
           - not_null

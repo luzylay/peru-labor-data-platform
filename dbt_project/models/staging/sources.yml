@@ -6,8 +6,9 @@ sources:
     tables:
       - name: epen_raw
         description: "Raw EPEN survey records ingested from CSV to Bronze Parquet."
-        meta:
-          external_location: "{{ env_var('PROCESSED_DATA_DIR', 'data/processed') }}/epen_bronze.parquet"
+        config:
+          meta:
+            external_location: "{{ env_var('PROCESSED_DATA_DIR', 'data/processed') }}/epen_bronze.parquet"
         columns:
           - name: record_id
             tests:

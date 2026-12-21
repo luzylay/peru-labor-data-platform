@@ -9,7 +9,7 @@ peru_labor_data_platform:
       path: "{{ env_var('PROCESSED_DATA_DIR', 'data/processed') }}/peru_labor.duckdb"
       schema: main
       threads: 4
-    dev:
+    bigquery_sandbox:
       type: bigquery
       method: service-account
       project: "{{ env_var('GCP_PROJECT_ID') }}"
@@ -18,3 +18,13 @@ peru_labor_data_platform:
       timeout_seconds: 300
       location: "{{ env_var('GCP_LOCATION', 'US') }}"
       keyfile: "{{ env_var('GOOGLE_APPLICATION_CREDENTIALS') }}"
+      maximum_bytes_billed: 100000000
+    dev:
+      type: bigquery
+      method: oauth
+      project: "{{ env_var('GCP_PROJECT_ID') }}"
+      dataset: "{{ env_var('BQ_DATASET_SILVER', 'epen_silver') }}"
+      threads: 4
+      timeout_seconds: 300
+      location: "{{ env_var('GCP_LOCATION', 'US') }}"
+      maximum_bytes_billed: 100000000

@@ -18,6 +18,7 @@ models:
           - accepted_values:
               arguments:
                 values: [1, 2, 3, 4]
+                quote: false
       - name: region_name
         tests:
           - not_null

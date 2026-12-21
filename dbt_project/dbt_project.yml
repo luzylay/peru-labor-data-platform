@@ -15,6 +15,9 @@ clean-targets:
   - "target"
   - "dbt_packages"
 
+flags:
+  duckdb_float_as_double: true
+
 models:
   peru_labor_data_platform:
     staging:
@@ -23,3 +26,4 @@ models:
       +materialized: ephemeral
     marts:
       +materialized: table
+      +schema: epen_gold

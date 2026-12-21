@@ -26,6 +26,7 @@ class Settings(BaseSettings):
     bq_dataset_bronze: str = "epen_bronze"
     bq_dataset_silver: str = "epen_silver"
     bq_dataset_gold: str = "epen_gold"
+    google_application_credentials: Path | None = None
 
     @model_validator(mode="after")
     def validate_gcp_requirements(self) -> "Settings":

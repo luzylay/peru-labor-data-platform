@@ -1,0 +1,43 @@
+version: 2
+
+models:
+  - name: mart_labor_kpis_region
+    description: "Gold layer: aggregated regional labor market KPIs (PII-free, Text-to-SQL allowlisted)."
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: survey_year
+        data_type: integer
+        tests:
+          - not_null
+      - name: survey_quarter
+        data_type: integer
+        tests:
+          - not_null
+      - name: region_name
+        data_type: varchar
+        tests:
+          - not_null
+      - name: sample_records
+        data_type: bigint
+        tests:
+          - not_null
+      - name: employed_records
+        data_type: bigint
+        tests:
+          - not_null
+      - name: unemployed_records
+        data_type: bigint
+        tests:
+          - not_null
+      - name: informality_rate_pct
+        data_type: double
+      - name: unemployment_rate_pct
+        data_type: double
+      - name: avg_monthly_income_pen
+        data_type: double
+      - name: latest_ingested_at_utc
+        data_type: varchar
+        tests:
+          - not_null

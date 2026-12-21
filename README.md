@@ -1,11 +1,32 @@
 # Peru Labor Data Platform
 
+[![CI](https://github.com/luzylay/peru-labor-data-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/luzylay/peru-labor-data-platform/actions/workflows/ci.yml)
+[![Scheduled Pipeline](https://github.com/luzylay/peru-labor-data-platform/actions/workflows/scheduled-pipeline.yml/badge.svg)](https://github.com/luzylay/peru-labor-data-platform/actions/workflows/scheduled-pipeline.yml)
+[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-3776AB.svg)](https://www.python.org/)
+[![dbt](https://img.shields.io/badge/dbt-DuckDB%20%2B%20BigQuery-FF694B.svg)](https://www.getdbt.com/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+
 End-to-end cloud-native, security-first data platform and analytics engineering pipeline for Peru's open labor datasets (**INEI EPEN**), built with **GCP BigQuery**, **DuckDB**, **dbt**, automated security/data quality checks, a live **Google Data Studio** dashboard, and a governed **Text-to-SQL** assistant.
 
 ## Live Dashboard (Google Data Studio)
 
-- **Interactive Executive Report (INEI EPEN 2026, Lima Metropolitana):** [Open Google Data Studio Dashboard](https://datastudio.google.com/reporting/dd298d5d-d447-422e-b601-d28b2cfcef70)
-- **Data Source:** Live BigQuery Sandbox Gold marts (`epen_gold.mart_labor_kpis_region` & `epen_gold.mart_labor_kpis_demographics`, 20,609 official INEI 2026 survey records).
+Click the preview below to open the live interactive report connected to **BigQuery Sandbox (`epen_gold`)** (20,609 official INEI 2026 survey records; the live dashboard updates automatically as new quarters are ingested):
+
+[![Peru Labor Market KPIs Dashboard (INEI EPEN 2026)](docs/assets/dashboard_preview.png)](https://datastudio.google.com/reporting/dd298d5d-d447-422e-b601-d28b2cfcef70)
+
+- **Open Live Report:** [Google Data Studio Dashboard (INEI EPEN 2026, Lima Metropolitana)](https://datastudio.google.com/reporting/dd298d5d-d447-422e-b601-d28b2cfcef70)
+- **Gold Data Sources:** `epen_gold.mart_labor_kpis_region` & `epen_gold.mart_labor_kpis_demographics`
+
+## Verified Quality & Security Gates
+
+| Gate | Tool | Status |
+| :--- | :--- | :--- |
+| Dependency Vulnerability Scan | `pip-audit` | 0 known CVEs |
+| Python Lint & Security Analysis | `ruff` (with Bandit `S` rules) | All checks passed |
+| SQL Style & Governance | `SQLFluff` | 0 errors |
+| Unit & Integration Tests | `pytest` | 37/37 passed |
+| Data Quality & Enforced Contracts | `dbt build` (DuckDB + BigQuery) | 51/51 passed (`WARN=0`) |
+| Governed Text-to-SQL Benchmark | `python -m text_to_sql.evals` | 10/10 passed (`100%` adversarial block rate) |
 
 ## Overview
 

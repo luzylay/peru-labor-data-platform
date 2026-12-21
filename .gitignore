@@ -239,7 +239,8 @@ dbt_project/logs/
 dbt_project/profiles.yml
 profiles.yml
 
-# Local datasets and DuckDB files
+# Local datasets, audit logs, and DuckDB files
+logs/
 data/raw/*.csv
 data/raw/*.parquet
 data/raw/*.zip

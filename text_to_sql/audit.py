@@ -27,6 +27,8 @@ class QueryAuditEvent:
     sql_text: str
     referenced_tables: list[str]
     reason: str | None = None
+    row_count: int | None = None
+    execution_ms: float | None = None
 
 
 def append_query_audit_event(audit_log_path: Path, event: QueryAuditEvent) -> Path:

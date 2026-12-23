@@ -32,7 +32,7 @@ Click the preview below to open the live interactive report connected to **BigQu
 | Dependency Vulnerability Scan | `pip-audit` | 0 known CVEs |
 | Python Lint & Security Analysis | `ruff` (with Bandit `S` rules) | All checks passed |
 | SQL Style & Governance | `SQLFluff` | 0 errors |
-| Unit & Integration Tests | `pytest` | 37/37 passed |
+| Unit & Integration Tests | `pytest` | 45/45 passed |
 | Data Quality & Enforced Contracts | `dbt build` (DuckDB + BigQuery) | 73/73 passed (`WARN=0`) |
 | Governed Text-to-SQL Benchmark | `python -m text_to_sql.evals` | 10/10 passed (`100%` adversarial block rate) |
 
@@ -81,7 +81,9 @@ peru-labor-data-platform/
 |       |-- ci.yml                     # Security audit, lint, tests, dbt build & Text-to-SQL evals
 |       `-- scheduled-pipeline.yml     # Weekly scheduled Medallion run + 30-day audit artifacts
 |-- analytics/
-|   `-- generate_insights_chart.py     # Auditable read-only Gold chart generator (SHA-256 logged)
+|   |-- generate_insights_chart.py     # Auditable read-only Gold chart generator (SHA-256 logged)
+|   |-- labor_ml.py                    # Temporal Out-of-Time informality ML model (zero pickle)
+|   `-- prescriptive_simulator.py      # Gold-only What-If formalization impact simulator
 |-- dbt_project/
 |   |-- macros/                        # Portable DuckDB/BigQuery types & schema routing
 |   |-- models/

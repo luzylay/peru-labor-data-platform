@@ -24,6 +24,9 @@ local = [
 reporting = [
     "matplotlib>=3.9.0",
 ]
+ml = [
+    "scikit-learn>=1.5.0",
+]
 gcp = [
     "google-cloud-bigquery>=3.20.0",
     "google-cloud-storage>=2.16.0",

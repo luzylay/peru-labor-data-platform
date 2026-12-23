@@ -14,8 +14,8 @@ This document connects the technical architecture of `peru-labor-data-platform` 
 | :--- | :--- | :--- | :--- |
 | **1. Descriptive** | *What happened?* | **Live (100%)** | `mart_labor_kpis_annual`, `mart_labor_kpis_region`, and Google Data Studio tracking 110,447 official INEI records (Q4 2023 to Q2 2026). |
 | **2. Diagnostic** | *Why did it happen and where are the gaps?* | **Live (100%)** | `mart_labor_kpis_demographics`, `mart_labor_kpis_age_group`, QoQ/YoY window deltas, and `peru_macro_context` exposing youth (`14-24`) and female (`45+`) gaps. |
-| **3. Predictive** | *What is likely to happen next?* | **Designed (Roadmap)** | Supervised informality risk classification framed below (Section 8) with Recall/F1 prioritization and drift monitoring. |
-| **4. Prescriptive** | *Which action maximizes social/business impact?* | **Strategic Blueprint** | Targeted policy levers quantified in the 6-slide script and ready for a What-If scenario simulator over Gold marts. |
+| **3. Predictive** | *What is likely to happen next?* | **Live (100%)** | `analytics/labor_ml.py`: temporal Out-of-Time LogisticRegression (Train 2023-2025 vs Test 2026, weighted by `expansion_factor`, **ROC-AUC 0.7484**, zero `.pkl` files). |
+| **4. Prescriptive** | *Which action maximizes social/business impact?* | **Live (100%)** | `analytics/prescriptive_simulator.py`: Gold-only What-If simulator quantifying formalization impact across cohorts (Q2 2026 top levers: `45+ M` -1.35 pp, `45+ F` -1.27 pp). |
 
 ---
 

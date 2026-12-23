@@ -17,6 +17,16 @@ with all_kpis as (
         avg_monthly_income_pen,
         weighted_pea_population
     from {{ ref('mart_labor_kpis_demographics') }}
+
+    union all
+
+    select
+        'mart_labor_kpis_age_group' as mart_name,
+        informality_rate_pct,
+        unemployment_rate_pct,
+        avg_monthly_income_pen,
+        weighted_pea_population
+    from {{ ref('mart_labor_kpis_age_group') }}
 )
 
 select *

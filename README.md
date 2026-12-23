@@ -15,7 +15,7 @@ Click the preview below to open the live interactive report connected to **BigQu
 [![Peru Labor Market KPIs Dashboard (INEI EPEN 2026)](docs/assets/dashboard_preview.png)](https://datastudio.google.com/reporting/dd298d5d-d447-422e-b601-d28b2cfcef70)
 
 - **Open Live Report:** [Google Data Studio Dashboard (INEI EPEN 2026, Lima Metropolitana)](https://datastudio.google.com/reporting/dd298d5d-d447-422e-b601-d28b2cfcef70)
-- **Gold Data Sources:** `epen_gold.mart_labor_kpis_region` & `epen_gold.mart_labor_kpis_demographics`
+- **Gold Data Sources:** `epen_gold.mart_labor_kpis_region`, `epen_gold.mart_labor_kpis_demographics`, and `epen_gold.mart_labor_kpis_age_group`
 
 ## Verified Quality & Security Gates
 
@@ -25,7 +25,7 @@ Click the preview below to open the live interactive report connected to **BigQu
 | Python Lint & Security Analysis | `ruff` (with Bandit `S` rules) | All checks passed |
 | SQL Style & Governance | `SQLFluff` | 0 errors |
 | Unit & Integration Tests | `pytest` | 37/37 passed |
-| Data Quality & Enforced Contracts | `dbt build` (DuckDB + BigQuery) | 51/51 passed (`WARN=0`) |
+| Data Quality & Enforced Contracts | `dbt build` (DuckDB + BigQuery) | 62/62 passed (`WARN=0`) |
 | Governed Text-to-SQL Benchmark | `python -m text_to_sql.evals` | 10/10 passed (`100%` adversarial block rate) |
 
 ## Overview
@@ -35,7 +35,7 @@ Public labor market datasets in Peru (INEI's *Encuesta Permanente de Empleo Naci
 This platform implements a reproducible, auditable, zero-billing-friendly data engineering workflow:
 
 1. **Auditable Ingestion (Bronze):** Official INEI EPEN Modulo 76 ZIP/CSV adapter (`ingestion/inei_epen_adapter.py`) and direct Parquet-to-BigQuery Sandbox loader (`ingestion/bq_loader.py`) with SHA-256 cryptographic lineage and append-only JSONL audit trails.
-2. **Portable Analytics Engineering (Silver → Intermediate → Gold):** Modular dbt models running identically on **DuckDB** (local/CI) and **BigQuery** (cloud) with enforced schema contracts (`int64`, `string`, `numeric`), expansion-factor weighted KPIs, and **51 automated data quality checks**.
+2. **Portable Analytics Engineering (Silver → Intermediate → Gold):** Modular dbt models running identically on **DuckDB** (local/CI) and **BigQuery** (cloud) with enforced schema contracts (`int64`, `string`, `numeric`), expansion-factor weighted KPIs, QoQ deltas, and **62 automated data quality checks**.
 3. **DevSecOps & CI/CD (GitHub Actions):** Least-privilege workflows (`permissions: contents: read`) running `pip-audit` (CVE scanning), `ruff` (Bandit `S` security rules), `sqlfluff` (SQL linting), `pytest`, `dbt build`, and scheduled weekly orchestration with 30-day audit artifact retention.
 4. **Governed Text-to-SQL & Automated Evals:** Read-only SQL guardrails, Gold-only schema grounding, sandboxed DuckDB execution (`read_only=True`, `enable_external_access=False`), JSONL query auditing, and an automated **10/10** security & accuracy benchmark (**100% adversarial block rate**).
 
@@ -82,7 +82,8 @@ peru-labor-data-platform/
 |   |-- dbt_project.yml
 |   `-- profiles.example.yml
 |-- docs/
-|   `-- architecture.md                # Architecture Decision Records (ADR-001 to ADR-003)
+|   |-- architecture.md                # Architecture Decision Records (ADR-001 to ADR-003)
+|   `-- business_analytics_framework.md # KPI Tree, 5 V's, Bias Controls & SMART Hypotheses
 |-- infra/
 |   `-- gcp/                           # OpenTofu/Terraform least-privilege GCP blueprint
 |-- ingestion/
@@ -110,7 +111,7 @@ peru-labor-data-platform/
 ## Roadmap Status
 
 - [x] **Phase 1: Foundation, Security & Auditable Ingestion.** CI pipeline, SHA-256 lineage, JSONL audit logging, fail-fast config, Bandit (`S`) rules, and official INEI EPEN adapter.
-- [x] **Phase 2: Analytics Engineering (dbt).** Portable Silver, Intermediate, and Gold models with enforced contracts, SQLFluff linting, and 51/51 passing data tests across DuckDB and BigQuery.
+- [x] **Phase 2: Analytics Engineering (dbt).** Portable Silver, Intermediate, and Gold models with enforced contracts, SQLFluff linting, and 62/62 passing data tests across DuckDB and BigQuery.
 - [x] **Phase 3: Cloud Deployment, Orchestration & BI.** Live BigQuery Sandbox deployment (20,609 real 2026 INEI records), live Google Data Studio dashboard, non-root Dockerfile, scheduled GitHub Actions orchestration, and OpenTofu/Terraform GCP IaC blueprint.
 - [x] **Phase 4: Governed Text-to-SQL & Automated Evals.** Gold-only schema grounding, sandboxed read-only executor, JSONL query auditing, and 10/10 automated security benchmark integrated in CI.
 

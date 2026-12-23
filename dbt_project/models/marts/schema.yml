@@ -43,6 +43,12 @@ models:
         data_type: numeric
       - name: avg_monthly_income_pen
         data_type: numeric
+      - name: informality_qoq_pp
+        description: "Quarter-over-quarter change in informality rate (percentage points)."
+        data_type: numeric
+      - name: unemployment_qoq_pp
+        description: "Quarter-over-quarter change in unemployment rate (percentage points)."
+        data_type: numeric
       - name: latest_ingested_at_utc
         data_type: string
         tests:
@@ -78,6 +84,55 @@ models:
           - accepted_values:
               arguments:
                 values: ["Urbano", "Rural"]
+      - name: sample_records
+        data_type: int64
+        tests:
+          - not_null
+      - name: weighted_pea_population
+        data_type: numeric
+        tests:
+          - not_null
+      - name: informality_rate_pct
+        data_type: numeric
+      - name: unemployment_rate_pct
+        data_type: numeric
+      - name: avg_monthly_income_pen
+        data_type: numeric
+      - name: latest_ingested_at_utc
+        data_type: string
+        tests:
+          - not_null
+
+  - name: mart_labor_kpis_age_group
+    description: >
+      Gold layer: expansion-factor weighted labor KPIs by age bracket (14-24, 25-44, 45+)
+      and gender (PII-free, Text-to-SQL allowlisted).
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: survey_year
+        data_type: int64
+        tests:
+          - not_null
+      - name: survey_quarter
+        data_type: int64
+        tests:
+          - not_null
+      - name: age_group
+        data_type: string
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["14-24", "25-44", "45+"]
+      - name: gender_code
+        data_type: string
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["M", "F"]
       - name: sample_records
         data_type: int64
         tests:

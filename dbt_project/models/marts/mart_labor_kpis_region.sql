@@ -41,6 +41,42 @@ aggregated as (
         cast(max(_ingested_at_utc) as {{ type_string() }}) as latest_ingested_at_utc
     from enriched
     group by 1, 2, 3
+),
+
+with_qoq as (
+    select
+        survey_year,
+        survey_quarter,
+        region_name,
+        sample_records,
+        employed_records,
+        unemployed_records,
+        weighted_pea_population,
+        informality_rate_pct,
+        unemployment_rate_pct,
+        avg_monthly_income_pen,
+        cast(
+            round(
+                informality_rate_pct - lag(informality_rate_pct) over (
+                    partition by region_name
+                    order by survey_year, survey_quarter
+                ),
+                2
+            )
+            as numeric
+        ) as informality_qoq_pp,
+        cast(
+            round(
+                unemployment_rate_pct - lag(unemployment_rate_pct) over (
+                    partition by region_name
+                    order by survey_year, survey_quarter
+                ),
+                2
+            )
+            as numeric
+        ) as unemployment_qoq_pp,
+        latest_ingested_at_utc
+    from aggregated
 )
 
-select * from aggregated
+select * from with_qoq

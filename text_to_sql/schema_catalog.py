@@ -71,9 +71,19 @@ def load_gold_schema_catalog(
 
 
 def render_schema_prompt_context(schemas: Collection[TableSchema]) -> str:
-    """Format allowlisted Gold schemas into a concise grounding block for Text-to-SQL prompts."""
+    """Format allowlisted Gold schemas into a grounded prompt block with 4-step SQL guidance."""
     lines = ["Allowed Gold Tables (read-only):"]
     for table in schemas:
         col_list = ", ".join(f"{col.name} ({col.data_type})" for col in table.columns)
         lines.append(f"- {table.table_name}: {col_list}")
+    lines.extend(
+        [
+            "",
+            "Analytical SQL Workflow (Filter -> Join -> Aggregate -> Order/Limit):",
+            "1. Filter: Scope by survey_year, survey_quarter, region_name, gender_code, age_group.",
+            "2. Join: Only join across the allowlisted Gold marts above when needed.",
+            "3. Aggregate: Prefer pre-computed weighted KPIs or valid weighted averages.",
+            "4. Order/Limit: Rank Top N segments clearly and keep results concise.",
+        ]
+    )
     return "\n".join(lines)

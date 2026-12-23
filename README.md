@@ -17,6 +17,14 @@ Click the preview below to open the live interactive report connected to **BigQu
 - **Open Live Report:** [Google Data Studio Dashboard (INEI EPEN 2026, Lima Metropolitana)](https://datastudio.google.com/reporting/dd298d5d-d447-422e-b601-d28b2cfcef70)
 - **Gold Data Sources:** `epen_gold.mart_labor_kpis_region`, `epen_gold.mart_labor_kpis_demographics`, and `epen_gold.mart_labor_kpis_age_group`
 
+## How It Works in 30 Seconds
+
+| Pillar | Executive Concept | Technical Implementation | Verified Proof |
+| :--- | :--- | :--- | :--- |
+| **1. Chain of Custody (Medallion)** | Like a certified evidence vault: raw INEI files are sealed with a digital fingerprint (*Bronze*), cleaned without altering the original (*Silver*), and published under strict schema contracts (*Gold*). | `ingestion/inei_epen_adapter.py`, SHA-256 checksums, JSONL audit logs, dbt `contract: enforced: true`. | 20,609 real 2026 records; **62/62** dbt checks passing (`WARN=0`). |
+| **2. Flight Simulator Parity (Dual Engine)** | Like a flight simulator wired identically to the real cockpit: the exact same SQL and quality gates run locally at \$0 cost before deploying to the cloud. | Portable dbt macros running identically on **DuckDB** (local/CI) and **BigQuery Sandbox** (cloud). | Identical **62/62** pass rate on both DuckDB and BigQuery Sandbox. |
+| **3. Read-Only Vault Window (Governed AI)** | Like a bank inquiry counter: analysts can ask complex questions over aggregated balances (*Gold*), never touch raw individual rows (*Bronze/Silver*), and every attempt is logged. | `text_to_sql/guardrails.py`, `executor.py` (`read_only=True`, `enable_external_access=False`), `schema_catalog.py`, `audit.py`. | **10/10** automated evals (**100%** adversarial block rate). |
+
 ## Verified Quality & Security Gates
 
 | Gate | Tool | Status |

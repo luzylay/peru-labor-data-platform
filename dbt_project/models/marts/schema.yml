@@ -151,3 +151,56 @@ models:
         data_type: string
         tests:
           - not_null
+
+  - name: mart_labor_kpis_annual
+    description: >
+      Gold layer: annual expansion-factor weighted labor KPIs with Year-over-Year (YoY) deltas
+      and Peru macroeconomic context annotations (PII-free, Text-to-SQL allowlisted).
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: survey_year
+        data_type: int64
+        tests:
+          - not_null
+      - name: region_name
+        data_type: string
+        tests:
+          - not_null
+      - name: quarters_covered
+        data_type: int64
+        tests:
+          - not_null
+      - name: sample_records
+        data_type: int64
+        tests:
+          - not_null
+      - name: avg_quarterly_pea_population
+        data_type: numeric
+        tests:
+          - not_null
+      - name: informality_rate_pct
+        data_type: numeric
+      - name: unemployment_rate_pct
+        data_type: numeric
+      - name: avg_monthly_income_pen
+        data_type: numeric
+      - name: informality_yoy_pp
+        data_type: numeric
+      - name: unemployment_yoy_pp
+        data_type: numeric
+      - name: income_yoy_pct
+        data_type: numeric
+      - name: macro_phase
+        data_type: string
+        tests:
+          - not_null
+      - name: economic_context
+        data_type: string
+        tests:
+          - not_null
+      - name: latest_ingested_at_utc
+        data_type: string
+        tests:
+          - not_null

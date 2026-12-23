@@ -233,13 +233,26 @@ def ingest_official_inei_files(
     return output_parquet
 
 
+CALENDAR_QUARTER_ZIPS_2023_2026: tuple[str, ...] = (
+    # Non-overlapping calendar quarters with full schema including C312 (SUNAT formality)
+    "869-Modulo76.zip",   # 2023 Q4 (Oct-Nov-Dic)
+    "904-Modulo76.zip",   # 2024 Q1 (Ene-Feb-Mar)
+    "915-Modulo76.zip",   # 2024 Q2 (Abr-May-Jun)
+    "921-Modulo76.zip",   # 2024 Q3 (Jul-Ago-Set)
+    "929-Modulo76.zip",   # 2024 Q4 (Oct-Nov-Dic)
+    "964-Modulo76.zip",   # 2025 Q1 (Ene-Feb-Mar)
+    "977-Modulo76.zip",   # 2025 Q2 (Abr-May-Jun)
+    "986-Modulo76.zip",   # 2025 Q3 (Jul-Ago-Set)
+    "995-Modulo76.zip",   # 2025 Q4 (Oct-Nov-Dic)
+    "1029-Modulo76.zip",  # 2026 Q1 (Ene-Feb-Mar)
+    "1040-Modulo76.zip",  # 2026 Q2 (Abr-May-Jun)
+)
+
+
 if __name__ == "__main__":
     settings = get_settings()
     epen_dir = Path("Datos Abiertos Perú (EPEN)")
-    selected_zips = [
-        epen_dir / "1029-Modulo76.zip",  # Ene-Feb-Mar 2026 (Q1)
-        epen_dir / "1047-Modulo76.zip",  # Jun-Jul-Ago 2026 (Q2/Q3)
-    ]
+    selected_zips = [epen_dir / name for name in CALENDAR_QUARTER_ZIPS_2023_2026]
     out_parquet = settings.processed_data_dir / "epen_bronze.parquet"
     audit_log = settings.audit_log_dir / "ingestion_audit.jsonl"
 

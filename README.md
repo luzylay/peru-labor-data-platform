@@ -10,19 +10,19 @@ End-to-end cloud-native, security-first data platform and analytics engineering 
 
 ## Live Dashboard (Google Data Studio)
 
-Click the preview below to open the live interactive report connected to **BigQuery Sandbox (`epen_gold`)** (20,609 official INEI 2026 survey records; the live dashboard updates automatically as new quarters are ingested):
+Click the preview below to open the live interactive report connected to **BigQuery Sandbox (`epen_gold`)** (110,447 official non-overlapping INEI 2023-2026 survey records; the live dashboard updates automatically as new quarters are ingested):
 
 [![Peru Labor Market KPIs Dashboard (INEI EPEN 2026)](docs/assets/dashboard_preview.png)](https://datastudio.google.com/reporting/dd298d5d-d447-422e-b601-d28b2cfcef70)
 
 - **Open Live Report:** [Google Data Studio Dashboard (INEI EPEN 2026, Lima Metropolitana)](https://datastudio.google.com/reporting/dd298d5d-d447-422e-b601-d28b2cfcef70)
-- **Gold Data Sources:** `epen_gold.mart_labor_kpis_region`, `epen_gold.mart_labor_kpis_demographics`, and `epen_gold.mart_labor_kpis_age_group`
+- **Gold Data Sources:** `epen_gold.mart_labor_kpis_annual`, `epen_gold.mart_labor_kpis_region`, `epen_gold.mart_labor_kpis_demographics`, and `epen_gold.mart_labor_kpis_age_group`
 
 ## How It Works in 30 Seconds
 
 | Pillar | Executive Concept | Technical Implementation | Verified Proof |
 | :--- | :--- | :--- | :--- |
-| **1. Chain of Custody (Medallion)** | Like a certified evidence vault: raw INEI files are sealed with a digital fingerprint (*Bronze*), cleaned without altering the original (*Silver*), and published under strict schema contracts (*Gold*). | `ingestion/inei_epen_adapter.py`, SHA-256 checksums, JSONL audit logs, dbt `contract: enforced: true`. | 20,609 real 2026 records; **62/62** dbt checks passing (`WARN=0`). |
-| **2. Flight Simulator Parity (Dual Engine)** | Like a flight simulator wired identically to the real cockpit: the exact same SQL and quality gates run locally at \$0 cost before deploying to the cloud. | Portable dbt macros running identically on **DuckDB** (local/CI) and **BigQuery Sandbox** (cloud). | Identical **62/62** pass rate on both DuckDB and BigQuery Sandbox. |
+| **1. Chain of Custody (Medallion)** | Like a certified evidence vault: raw INEI files are sealed with a digital fingerprint (*Bronze*), cleaned without altering the original (*Silver*), and published under strict schema contracts (*Gold*). | `ingestion/inei_epen_adapter.py`, SHA-256 checksums, JSONL audit logs, dbt `contract: enforced: true`. | 110,447 real 2023-2026 records; **73/73** dbt checks passing (`WARN=0`). |
+| **2. Flight Simulator Parity (Dual Engine)** | Like a flight simulator wired identically to the real cockpit: the exact same SQL and quality gates run locally at \$0 cost before deploying to the cloud. | Portable dbt macros running identically on **DuckDB** (local/CI) and **BigQuery Sandbox** (cloud). | Identical **73/73** pass rate on both DuckDB and BigQuery Sandbox. |
 | **3. Read-Only Vault Window (Governed AI)** | Like a bank inquiry counter: analysts can ask complex questions over aggregated balances (*Gold*), never touch raw individual rows (*Bronze/Silver*), and every attempt is logged. | `text_to_sql/guardrails.py`, `executor.py` (`read_only=True`, `enable_external_access=False`), `schema_catalog.py`, `audit.py`. | **10/10** automated evals (**100%** adversarial block rate). |
 
 ## Verified Quality & Security Gates
@@ -33,7 +33,7 @@ Click the preview below to open the live interactive report connected to **BigQu
 | Python Lint & Security Analysis | `ruff` (with Bandit `S` rules) | All checks passed |
 | SQL Style & Governance | `SQLFluff` | 0 errors |
 | Unit & Integration Tests | `pytest` | 37/37 passed |
-| Data Quality & Enforced Contracts | `dbt build` (DuckDB + BigQuery) | 62/62 passed (`WARN=0`) |
+| Data Quality & Enforced Contracts | `dbt build` (DuckDB + BigQuery) | 73/73 passed (`WARN=0`) |
 | Governed Text-to-SQL Benchmark | `python -m text_to_sql.evals` | 10/10 passed (`100%` adversarial block rate) |
 
 ## Overview

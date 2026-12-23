@@ -42,6 +42,8 @@ flowchart TD
    - **Non-resident bias:** Filtered strictly to habitual residents (`RESIDENT == 1`) per official INEI methodology.
    - **Working-age bias:** Restricted strictly to valid working-age population (`14 <= age <= 98`, excluding missing code `99`).
    - **Unweighted sample bias:** All Gold rates and average incomes are weighted by the official quarterly expansion factor (`fa_*` -> `expansion_factor`) instead of naive unweighted counts.
+   - **Rolling-quarter double-counting bias:** INEI Modulo 76 publishes monthly rolling quarters (`Ene-Feb-Mar`, `Feb-Mar-Abr`, etc.), where adjacent archives repeat 100% of overlapping months. Our adapter ingests strictly non-overlapping calendar quarters (`Q1: Ene-Feb-Mar`, `Q2: Abr-May-Jun`, `Q3: Jul-Ago-Set`, `Q4: Oct-Nov-Dic`) so every month is counted exactly once.
+   - **Historical schema drift (`C312`):** Prior to Q4 2023, INEI Modulo 76 did not include the `C312` SUNAT tax-registration field. The multi-year series intentionally starts at **Q4 2023 through Q2 2026** (11 consecutive calendar quarters, 110,447 records) to prevent a false informality jump caused by missing schema columns.
 
 ## 4. SMART Business Hypotheses & Executive Storytelling
 

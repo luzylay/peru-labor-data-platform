@@ -80,6 +80,8 @@ peru-labor-data-platform/
 |   `-- workflows/
 |       |-- ci.yml                     # Security audit, lint, tests, dbt build & Text-to-SQL evals
 |       `-- scheduled-pipeline.yml     # Weekly scheduled Medallion run + 30-day audit artifacts
+|-- analytics/
+|   `-- generate_insights_chart.py     # Auditable read-only Gold chart generator (SHA-256 logged)
 |-- dbt_project/
 |   |-- macros/                        # Portable DuckDB/BigQuery types & schema routing
 |   |-- models/

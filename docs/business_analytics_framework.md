@@ -4,6 +4,8 @@ This document connects the technical architecture of `peru-labor-data-platform` 
 
 ![Peru Labor Insights 2023 to 2026](assets/labor_insights_2023_2026.png)
 
+*Reproducible visual asset generated directly from read-only Gold marts (`mart_labor_kpis_annual` and `mart_labor_kpis_age_group`) via [analytics/generate_insights_chart.py](../analytics/generate_insights_chart.py) with SHA-256 audit logging.*
+
 ---
 
 ## 1. Analytics Maturity Ladder (Where This Platform Stands)

@@ -5,6 +5,7 @@ import zipfile
 from pathlib import Path
 
 import pandas as pd
+import pytest
 
 from ingestion.inei_epen_adapter import ingest_official_inei_files
 
@@ -45,3 +46,30 @@ def test_ingest_official_inei_zip_maps_dictionary_codes_and_audits(tmp_path: Pat
     assert len(records) == 1
     assert records[0]["status"] == "SUCCESS"
     assert records[0]["row_count"] == 3
+
+
+def test_ingest_official_inei_blocks_zip_slip_member(tmp_path: Path) -> None:
+    evil_zip = tmp_path / "evil.zip"
+    with zipfile.ZipFile(evil_zip, "w") as archive:
+        archive.writestr("../../outside.csv", "ANIO,MES\n2026,6\n")
+
+    with pytest.raises(ValueError, match="Unsafe archive member path"):
+        ingest_official_inei_files(
+            source_paths=[evil_zip],
+            output_parquet=tmp_path / "out.parquet",
+        )
+
+
+def test_ingest_official_inei_blocks_directory_escape(tmp_path: Path) -> None:
+    allowed_dir = tmp_path / "allowed"
+    allowed_dir.mkdir()
+    outside_zip = tmp_path / "outside.zip"
+    with zipfile.ZipFile(outside_zip, "w") as archive:
+        archive.writestr("sample.csv", "ANIO,MES\n2026,6\n")
+
+    with pytest.raises(ValueError, match="escapes allowed directory"):
+        ingest_official_inei_files(
+            source_paths=[outside_zip],
+            output_parquet=tmp_path / "out.parquet",
+            allowed_raw_dir=allowed_dir,
+        )

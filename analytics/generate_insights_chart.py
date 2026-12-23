@@ -278,15 +278,33 @@ def render_labor_insights_chart(
     return output_path
 
 
+def _validate_chart_output_path(
+    output_path: Path, allowed_output_dir: Path | None = None
+) -> Path:
+    """Validate that chart output is a .png file within allowed_output_dir when specified."""
+    resolved = output_path.resolve()
+    if resolved.suffix.lower() != ".png":
+        raise ValueError(f"Expected a .png output path, got: {output_path.name}")
+    if allowed_output_dir is not None:
+        base_resolved = allowed_output_dir.resolve()
+        if not resolved.is_relative_to(base_resolved):
+            raise ValueError(
+                f"Output path '{output_path}' escapes allowed directory '{allowed_output_dir}'."
+            )
+    return resolved
+
+
 def generate_and_audit_insights_chart(
     duckdb_path: Path,
     output_path: Path,
     audit_log_path: Path | None = None,
+    allowed_output_dir: Path | None = None,
 ) -> ChartAuditEvent:
     """Query Gold marts, render PNG, compute SHA-256, and append JSONL audit record."""
+    resolved_output = _validate_chart_output_path(output_path, allowed_output_dir)
     annual_df, age_df = fetch_chart_datasets(duckdb_path)
-    render_labor_insights_chart(annual_df, age_df, output_path)
-    output_sha256 = compute_file_sha256(output_path)
+    render_labor_insights_chart(annual_df, age_df, resolved_output)
+    output_sha256 = compute_file_sha256(resolved_output)
 
     latest_y = int(age_df["survey_year"].iloc[0])
     latest_q = int(age_df["survey_quarter"].iloc[0])
@@ -295,7 +313,7 @@ def generate_and_audit_insights_chart(
         timestamp_utc=utc_now_iso(),
         source_database=duckdb_path.name,
         source_tables=["mart_labor_kpis_annual", "mart_labor_kpis_age_group"],
-        output_image=str(output_path),
+        output_image=str(resolved_output),
         output_sha256=output_sha256,
         total_records_represented=int(annual_df["sample_records"].sum()),
         latest_period=f"{latest_y}-Q{latest_q}",

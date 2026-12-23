@@ -59,22 +59,54 @@ def _find_expansion_factor_col(columns: Sequence[str]) -> str:
     raise ValueError("Could not find expansion factor column (fa_*) in INEI EPEN file.")
 
 
+MAX_UNCOMPRESSED_CSV_BYTES = 250 * 1024 * 1024  # 250 MB safety cap against Zip-Bombs
+
+
+def _validate_path_within_base(path: Path, allowed_base_dir: Path | None) -> Path:
+    """Resolve path and ensure it does not escape allowed_base_dir when provided."""
+    resolved = path.resolve()
+    if allowed_base_dir is not None:
+        base_resolved = allowed_base_dir.resolve()
+        if not resolved.is_relative_to(base_resolved):
+            raise ValueError(
+                f"Path '{path}' escapes allowed directory '{allowed_base_dir}'."
+            )
+    return resolved
+
+
 def _read_raw_inei_file(path: Path, encoding: str = "latin-1") -> tuple[pd.DataFrame, str]:
-    """Read raw INEI EPEN data from a .zip (first CSV inside) or .csv file."""
+    """Read raw INEI EPEN data from a .zip or .csv with Zip-Slip and Zip-Bomb guards."""
     if not path.is_file():
         raise FileNotFoundError(f"INEI EPEN file not found: {path}")
 
     suffix = path.suffix.lower()
     if suffix == ".zip":
         with zipfile.ZipFile(path, "r") as archive:
-            csv_members = [m for m in archive.namelist() if m.lower().endswith(".csv")]
-            if not csv_members:
+            csv_infos = [
+                info for info in archive.infolist() if info.filename.lower().endswith(".csv")
+            ]
+            if not csv_infos:
                 raise ValueError(f"No CSV file found inside ZIP archive: {path.name}")
-            member = csv_members[0]
-            with archive.open(member) as handle:
+            info = csv_infos[0]
+            # Block Zip-Slip path traversal inside archive member names
+            member_parts = Path(info.filename).parts
+            if info.filename.startswith(("/", "\\")) or ".." in member_parts:
+                raise ValueError(f"Unsafe archive member path detected: {info.filename}")
+            # Block Zip-Bomb decompression exhaustion
+            if info.file_size > MAX_UNCOMPRESSED_CSV_BYTES:
+                raise ValueError(
+                    f"Archive member '{info.filename}' exceeds max safe size "
+                    f"({MAX_UNCOMPRESSED_CSV_BYTES} bytes)."
+                )
+            with archive.open(info) as handle:
                 df = pd.read_csv(handle, encoding=encoding, low_memory=False)
-            return df, f"{path.name}::{Path(member).name}"
+            return df, f"{path.name}::{Path(info.filename).name}"
     if suffix == ".csv":
+        if path.stat().st_size > MAX_UNCOMPRESSED_CSV_BYTES:
+            raise ValueError(
+                f"CSV file '{path.name}' exceeds max safe size "
+                f"({MAX_UNCOMPRESSED_CSV_BYTES} bytes)."
+            )
         return pd.read_csv(path, encoding=encoding, low_memory=False), path.name
 
     raise ValueError(f"Unsupported INEI EPEN file type: {path.name}")
@@ -183,10 +215,14 @@ def ingest_official_inei_files(
     source_paths: Sequence[Path],
     output_parquet: Path,
     audit_log_path: Path | None = None,
+    allowed_raw_dir: Path | None = None,
+    allowed_output_dir: Path | None = None,
 ) -> Path:
     """Ingest one or more official INEI EPEN ZIP/CSV files into Bronze Parquet with audit logs."""
     if not source_paths:
         raise ValueError("At least one INEI EPEN source file is required.")
+
+    resolved_output = _validate_path_within_base(output_parquet, allowed_output_dir)
 
     run_id = str(uuid4())
     ingested_at = utc_now_iso()
@@ -194,9 +230,10 @@ def ingest_official_inei_files(
     source_hashes: list[str] = []
 
     for src in source_paths:
-        src_sha256 = compute_file_sha256(src)
+        resolved_src = _validate_path_within_base(src, allowed_raw_dir)
+        src_sha256 = compute_file_sha256(resolved_src)
         source_hashes.append(src_sha256)
-        raw_df, label = _read_raw_inei_file(src)
+        raw_df, label = _read_raw_inei_file(resolved_src)
         mapped = transform_inei_epen_dataframe(
             raw_df=raw_df,
             source_label=label,
@@ -210,9 +247,9 @@ def ingest_official_inei_files(
     if combined.empty:
         raise ValueError("No valid working-age EPEN records found in provided source files.")
 
-    output_parquet.parent.mkdir(parents=True, exist_ok=True)
-    combined.to_parquet(output_parquet, index=False)
-    output_sha256 = compute_file_sha256(output_parquet)
+    resolved_output.parent.mkdir(parents=True, exist_ok=True)
+    combined.to_parquet(resolved_output, index=False)
+    output_sha256 = compute_file_sha256(resolved_output)
 
     if audit_log_path is not None:
         append_ingestion_audit_event(
@@ -222,7 +259,7 @@ def ingest_official_inei_files(
                 timestamp_utc=ingested_at,
                 source_file=", ".join(p.name for p in source_paths),
                 source_sha256=",".join(source_hashes),
-                output_file=output_parquet.name,
+                output_file=resolved_output.name,
                 output_sha256=output_sha256,
                 row_count=len(combined),
                 column_count=len(combined.columns),
@@ -230,7 +267,7 @@ def ingest_official_inei_files(
                 status="SUCCESS",
             ),
         )
-    return output_parquet
+    return resolved_output
 
 
 CALENDAR_QUARTER_ZIPS_2023_2026: tuple[str, ...] = (

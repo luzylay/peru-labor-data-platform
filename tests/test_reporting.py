@@ -3,8 +3,12 @@
 from pathlib import Path
 
 import duckdb
+import pytest
 
-from analytics.generate_insights_chart import fetch_chart_datasets
+from analytics.generate_insights_chart import (
+    _validate_chart_output_path,
+    fetch_chart_datasets,
+)
 
 
 def test_fetch_chart_datasets_reads_gold_marts_read_only(tmp_path: Path) -> None:
@@ -48,3 +52,14 @@ def test_fetch_chart_datasets_reads_gold_marts_read_only(tmp_path: Path) -> None
     # Latest quarter filter must return only 2025 Q2
     assert set(age_df["survey_quarter"]) == {2}
     assert len(age_df) == 2
+
+
+def test_validate_chart_output_path_blocks_traversal_and_non_png(tmp_path: Path) -> None:
+    allowed = tmp_path / "assets"
+    allowed.mkdir()
+
+    with pytest.raises(ValueError, match=r"\.png"):
+        _validate_chart_output_path(allowed / "chart.svg", allowed_output_dir=allowed)
+
+    with pytest.raises(ValueError, match="escapes allowed directory"):
+        _validate_chart_output_path(tmp_path / "outside.png", allowed_output_dir=allowed)

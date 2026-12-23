@@ -20,6 +20,7 @@ SELECT
     unemployment_rate_pct,
     avg_monthly_income_pen
 FROM mart_labor_kpis_annual
+WHERE region_name = ?
 ORDER BY survey_year
 """
 
@@ -61,7 +62,10 @@ class ChartAuditEvent:
     latest_period: str
 
 
-def fetch_chart_datasets(duckdb_path: Path) -> tuple[pd.DataFrame, pd.DataFrame]:
+def fetch_chart_datasets(
+    duckdb_path: Path,
+    region_name: str = "Lima Metropolitana",
+) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Read Gold KPI datasets in sandboxed read-only DuckDB mode (zero external access)."""
     if not duckdb_path.is_file():
         raise FileNotFoundError(f"DuckDB database not found: {duckdb_path}")
@@ -71,7 +75,7 @@ def fetch_chart_datasets(duckdb_path: Path) -> tuple[pd.DataFrame, pd.DataFrame]
         read_only=True,
         config={"enable_external_access": False},
     ) as conn:
-        annual_df = conn.execute(ANNUAL_QUERY).fetchdf()
+        annual_df = conn.execute(ANNUAL_QUERY, [region_name]).fetchdf()
         age_df = conn.execute(LATEST_AGE_GROUP_QUERY).fetchdf()
 
     if annual_df.empty or age_df.empty:
@@ -95,6 +99,9 @@ def render_labor_insights_chart(
     output_path: Path,
 ) -> Path:
     """Render the two-panel executive chart directly from Gold DataFrames."""
+    import matplotlib
+
+    matplotlib.use("Agg")
     import matplotlib.pyplot as plt
     import numpy as np
 
@@ -192,6 +199,14 @@ def render_labor_insights_chart(
     pivot_inf = age_df.pivot(
         index="age_group", columns="gender_code", values="informality_rate_pct"
     ).astype(float)
+
+    missing_groups = [g for g in ordered_groups if g not in pivot_inc.index]
+    missing_genders = [g for g in ("M", "F") if g not in pivot_inc.columns]
+    if missing_groups or missing_genders:
+        raise ValueError(
+            f"Incomplete age/gender matrix in Gold data: "
+            f"missing_groups={missing_groups}, missing_genders={missing_genders}"
+        )
 
     inc_m = [float(pivot_inc.loc[g, "M"]) for g in ordered_groups]
     inc_f = [float(pivot_inc.loc[g, "F"]) for g in ordered_groups]
@@ -299,10 +314,11 @@ def generate_and_audit_insights_chart(
     output_path: Path,
     audit_log_path: Path | None = None,
     allowed_output_dir: Path | None = None,
+    region_name: str = "Lima Metropolitana",
 ) -> ChartAuditEvent:
     """Query Gold marts, render PNG, compute SHA-256, and append JSONL audit record."""
     resolved_output = _validate_chart_output_path(output_path, allowed_output_dir)
-    annual_df, age_df = fetch_chart_datasets(duckdb_path)
+    annual_df, age_df = fetch_chart_datasets(duckdb_path, region_name=region_name)
     render_labor_insights_chart(annual_df, age_df, resolved_output)
     output_sha256 = compute_file_sha256(resolved_output)
 
@@ -313,7 +329,7 @@ def generate_and_audit_insights_chart(
         timestamp_utc=utc_now_iso(),
         source_database=duckdb_path.name,
         source_tables=["mart_labor_kpis_annual", "mart_labor_kpis_age_group"],
-        output_image=str(resolved_output),
+        output_image=resolved_output.name,
         output_sha256=output_sha256,
         total_records_represented=int(annual_df["sample_records"].sum()),
         latest_period=f"{latest_y}-Q{latest_q}",
@@ -330,13 +346,15 @@ def generate_and_audit_insights_chart(
 if __name__ == "__main__":
     settings = get_settings()
     db_path = settings.processed_data_dir / "peru_labor.duckdb"
-    img_path = Path("docs/assets/labor_insights_2023_2026.png")
+    assets_dir = Path("docs/assets")
+    img_path = assets_dir / "labor_insights_2023_2026.png"
     audit_log = settings.audit_log_dir / "reporting_audit.jsonl"
 
     audit_event = generate_and_audit_insights_chart(
         duckdb_path=db_path,
         output_path=img_path,
         audit_log_path=audit_log,
+        allowed_output_dir=assets_dir,
     )
     print(
         f"Auditable chart generated: {audit_event.output_image} "

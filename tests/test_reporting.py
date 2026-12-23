@@ -18,6 +18,7 @@ def test_fetch_chart_datasets_reads_gold_marts_read_only(tmp_path: Path) -> None
             """
             CREATE TABLE mart_labor_kpis_annual (
                 survey_year BIGINT,
+                region_name VARCHAR,
                 quarters_covered BIGINT,
                 sample_records BIGINT,
                 informality_rate_pct NUMERIC,
@@ -25,8 +26,9 @@ def test_fetch_chart_datasets_reads_gold_marts_read_only(tmp_path: Path) -> None
                 avg_monthly_income_pen NUMERIC
             );
             INSERT INTO mart_labor_kpis_annual VALUES
-                (2024, 4, 39838, 38.51, 8.47, 2045.65),
-                (2025, 4, 39142, 37.30, 7.66, 2236.02);
+                (2024, 'Lima Metropolitana', 4, 39838, 38.51, 8.47, 2045.65),
+                (2025, 'Lima Metropolitana', 4, 39142, 37.30, 7.66, 2236.02),
+                (2025, 'Resto Urbano', 4, 15000, 45.00, 6.00, 1800.00);
 
             CREATE TABLE mart_labor_kpis_age_group (
                 survey_year BIGINT,

@@ -11,7 +11,7 @@ For public-sector and regulatory labor data (**INEI EPEN**), predictability, zer
 ```mermaid
 flowchart LR
     U["User Question"] --> M["Bounded Memory (Last N Turns, Anti Context-Rot)"]
-    M --> R["Governed Agent Runtime (max_steps <= 3)"]
+    M --> R["Governed Agent Runtime (max_steps <= 5, default 3)"]
     R --> T1["Tool 1: inspect_gold_schema (Read-Only)"]
     R --> T2["Tool 2: query_gold_marts (Guardrails + DuckDB Sandbox)"]
     R --> T3["Tool 3: simulate_formalization_policy (Gold What-If)"]
@@ -40,7 +40,7 @@ flowchart LR
 
 Actions that **always require human approval via Pull Request + CI**:
 1. Adding or removing tables in `DEFAULT_GOLD_ALLOWLIST` (`text_to_sql/executor.py`).
-2. Registering new tools in `ToolRegistry` (`text_to_sql/tools.py`).
+2. Registering new tools in `GovernedToolRegistry` (`text_to_sql/tools.py`).
 3. Deploying schema changes or IAM updates to BigQuery (`infra/gcp/`).
 
 ## 6. Observability & Audit Trail

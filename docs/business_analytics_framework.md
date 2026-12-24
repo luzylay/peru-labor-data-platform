@@ -117,7 +117,7 @@ All governed queries in `text_to_sql/` follow this 4-step structure:
 
 ## 8. Predictive ML Framing & MLOps Operational Checklist
 
-Designed to extend this platform cleanly into **Level 3 (Predictive)** and **Level 4 (Prescriptive)** analytics:
+Implemented in `analytics/labor_ml.py` (**Level 3: Predictive**, temporal Out-of-Time split 2023-2025 Train vs 2026 Test, weighted LogisticRegression, ROC-AUC **0.7484**, zero `.pkl` files) and `analytics/prescriptive_simulator.py` (**Level 4: Prescriptive**, Gold-only What-If simulator):
 
 ### Supervised Model Framing
 - **Problem type:** Supervised binary classification predicting **individual informality risk** (`Informal = 1` vs `Formal = 0`), justified because official INEI labels (`C311`/`C312`) are available across all 110,447 historical records.

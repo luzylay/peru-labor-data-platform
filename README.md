@@ -10,7 +10,7 @@ End-to-end cloud-native, security-first data platform and analytics engineering 
 
 ## Live Dashboard (Google Data Studio)
 
-Click the preview below to open the live interactive report connected to **BigQuery Sandbox (`epen_gold`)** (110,447 official non-overlapping INEI 2023-2026 survey records; the live dashboard updates automatically as new quarters are ingested):
+Click the preview below to open the live interactive report connected to **BigQuery Sandbox (`epen_gold`)** (110,447 official non-overlapping INEI 2023-2026 survey records across 11 calendar quarters; the default dashboard view highlights Lima Metropolitana 2026 while the underlying Gold tables hold the full 2023-2026 series and update automatically as new quarters are ingested):
 
 [![Peru Labor Market KPIs Dashboard (INEI EPEN 2026)](docs/assets/dashboard_preview.png)](https://datastudio.google.com/reporting/dd298d5d-d447-422e-b601-d28b2cfcef70)
 
@@ -43,9 +43,9 @@ Public labor market datasets in Peru (INEI's *Encuesta Permanente de Empleo Naci
 This platform implements a reproducible, auditable, zero-billing-friendly data engineering workflow:
 
 1. **Auditable Ingestion (Bronze):** Official INEI EPEN Modulo 76 ZIP/CSV adapter (`ingestion/inei_epen_adapter.py`) and direct Parquet-to-BigQuery Sandbox loader (`ingestion/bq_loader.py`) with SHA-256 cryptographic lineage and append-only JSONL audit trails.
-2. **Portable Analytics Engineering (Silver → Intermediate → Gold):** Modular dbt models running identically on **DuckDB** (local/CI) and **BigQuery** (cloud) with enforced schema contracts (`int64`, `string`, `numeric`), expansion-factor weighted KPIs, QoQ deltas, and **62 automated data quality checks**.
+2. **Portable Analytics Engineering (Silver -> Intermediate -> Gold):** Modular dbt models running identically on **DuckDB** (local/CI) and **BigQuery** (cloud) with enforced schema contracts (`int64`, `string`, `numeric`), expansion-factor weighted KPIs, QoQ/YoY deltas, macro-context enrichment, and **73 automated dbt checks**.
 3. **DevSecOps & CI/CD (GitHub Actions):** Least-privilege workflows (`permissions: contents: read`) running `pip-audit` (CVE scanning), `ruff` (Bandit `S` security rules), `sqlfluff` (SQL linting), `pytest`, `dbt build`, and scheduled weekly orchestration with 30-day audit artifact retention.
-4. **Governed Text-to-SQL & Automated Evals:** Read-only SQL guardrails, Gold-only schema grounding, sandboxed DuckDB execution (`read_only=True`, `enable_external_access=False`), JSONL query auditing, and an automated **10/10** security & accuracy benchmark (**100% adversarial block rate**).
+4. **Governed AI Assistant, Analytics & Evals:** One-Page Agent Spec, Pydantic-validated read-only Tool Registry, bounded Agent Runtime with sliding memory and JSONL tracing, Gold-only schema grounding, sandboxed DuckDB execution (`read_only=True`, `enable_external_access=False`), temporal Out-of-Time ML + prescriptive What-If simulation, and an automated **10/10** security & accuracy benchmark (**100% adversarial block rate**).
 
 ## Architecture
 
@@ -89,14 +89,15 @@ peru-labor-data-platform/
 |   |-- models/
 |   |   |-- staging/                   # Silver: stg_epen_empleo + Bronze source lineage tests
 |   |   |-- intermediate/              # Intermediate: int_epen_pea_enriched (ephemeral)
-|   |   `-- marts/                     # Gold: mart_labor_kpis_region & mart_labor_kpis_demographics
+|   |   `-- marts/                     # Gold: annual, region, demographics & age_group KPI marts
+|   |-- seeds/                         # Macroeconomic context seed (peru_macro_context.csv)
 |   |-- tests/                         # Singular grain-uniqueness & KPI range tests
 |   |-- dbt_project.yml
 |   `-- profiles.example.yml
 |-- docs/
 |   |-- agent_spec.md                  # One-Page Agent Specification (limits, HITL, tracing)
 |   |-- architecture.md                # Architecture Decision Records (ADR-001 to ADR-003)
-|   `-- business_analytics_framework.md # KPI Tree, 5 V's, Bias Controls & SMART Hypotheses
+|   `-- business_analytics_framework.md # 4 Maturity Levels, KPI Tree, 5 V's, RACI, 6-Slide Script & MLOps
 |-- infra/
 |   `-- gcp/                           # OpenTofu/Terraform least-privilege GCP blueprint
 |-- ingestion/
@@ -120,15 +121,16 @@ peru-labor-data-platform/
 |-- .sqlfluff
 |-- Dockerfile                         # Hardened non-root container image
 |-- pyproject.toml
+|-- SECURITY.md                        # Threat model, active mitigations & repo hardening checklist
 `-- README.md
 ```
 
 ## Roadmap Status
 
-- [x] **Phase 1: Foundation, Security & Auditable Ingestion.** CI pipeline, SHA-256 lineage, JSONL audit logging, fail-fast config, Bandit (`S`) rules, and official INEI EPEN adapter.
-- [x] **Phase 2: Analytics Engineering (dbt).** Portable Silver, Intermediate, and Gold models with enforced contracts, SQLFluff linting, and 62/62 passing data tests across DuckDB and BigQuery.
-- [x] **Phase 3: Cloud Deployment, Orchestration & BI.** Live BigQuery Sandbox deployment (20,609 real 2026 INEI records), live Google Data Studio dashboard, non-root Dockerfile, scheduled GitHub Actions orchestration, and OpenTofu/Terraform GCP IaC blueprint.
-- [x] **Phase 4: Governed Text-to-SQL & Automated Evals.** Gold-only schema grounding, sandboxed read-only executor, JSONL query auditing, and 10/10 automated security benchmark integrated in CI.
+- [x] **Phase 1: Foundation, Security & Auditable Ingestion.** CI pipeline, SHA-256 lineage, JSONL audit logging, Zip-Slip/Zip-Bomb guards, fail-fast config, Bandit (`S`) rules, and official INEI EPEN adapter.
+- [x] **Phase 2: Analytics Engineering (dbt).** Portable Silver, Intermediate, and Gold models (annual, region, demographics, age_group) with enforced contracts, macro-context seed, SQLFluff linting, and **73/73** passing dbt checks across DuckDB and BigQuery.
+- [x] **Phase 3: Cloud Deployment, Orchestration & BI.** Live BigQuery Sandbox deployment (**110,447** real non-overlapping 2023-2026 INEI records across 11 calendar quarters), live Google Data Studio dashboard, non-root Dockerfile, scheduled GitHub Actions orchestration, and OpenTofu/Terraform GCP IaC blueprint.
+- [x] **Phase 4: Governed AI Assistant, 4-Level Analytics & Evals.** One-Page Agent Spec, Pydantic Tool Registry, bounded Agent Runtime with anti-context-rot memory and JSONL tracing, Gold-only schema grounding, sandboxed read-only executor, temporal ML (`analytics/labor_ml.py`), prescriptive What-If simulator (`analytics/prescriptive_simulator.py`), and **10/10** automated security evals in CI.
 
 ## Quickstart (Local Development, \$0 Cost)
 

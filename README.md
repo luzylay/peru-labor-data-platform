@@ -32,7 +32,7 @@ Click the preview below to open the live interactive report connected to **BigQu
 | Dependency Vulnerability Scan | `pip-audit` | 0 known CVEs |
 | Python Lint & Security Analysis | `ruff` (with Bandit `S` rules) | All checks passed |
 | SQL Style & Governance | `SQLFluff` | 0 errors |
-| Unit & Integration Tests | `pytest` | 45/45 passed |
+| Unit & Integration Tests | `pytest` | 50/50 passed |
 | Data Quality & Enforced Contracts | `dbt build` (DuckDB + BigQuery) | 73/73 passed (`WARN=0`) |
 | Governed Text-to-SQL Benchmark | `python -m text_to_sql.evals` | 10/10 passed (`100%` adversarial block rate) |
 
@@ -94,6 +94,7 @@ peru-labor-data-platform/
 |   |-- dbt_project.yml
 |   `-- profiles.example.yml
 |-- docs/
+|   |-- agent_spec.md                  # One-Page Agent Specification (limits, HITL, tracing)
 |   |-- architecture.md                # Architecture Decision Records (ADR-001 to ADR-003)
 |   `-- business_analytics_framework.md # KPI Tree, 5 V's, Bias Controls & SMART Hypotheses
 |-- infra/
@@ -106,12 +107,14 @@ peru-labor-data-platform/
 |   |-- inei_epen_adapter.py           # Official INEI EPEN Modulo 76 ZIP/CSV mapper
 |   `-- sample_data.py                 # Deterministic PII-free synthetic dataset for CI
 |-- text_to_sql/
+|   |-- agent_runtime.py               # Bounded multi-step runtime, sliding memory & JSONL tracing
 |   |-- audit.py                       # Append-only JSONL query audit trail
 |   |-- evals.py                       # Automated benign + adversarial security benchmark
 |   |-- executor.py                    # Sandboxed read-only DuckDB executor (Gold allowlist)
 |   |-- guardrails.py                  # Defense-in-depth SQL validator
-|   `-- schema_catalog.py              # Gold-only schema grounding catalog
-|-- tests/                             # 37 automated unit & integration tests
+|   |-- schema_catalog.py              # Gold-only schema grounding catalog
+|   `-- tools.py                       # Pydantic-validated read-only Tool Registry
+|-- tests/                             # 50 automated unit & security tests
 |-- .dockerignore
 |-- .env.example
 |-- .sqlfluff

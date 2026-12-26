@@ -42,7 +42,7 @@ Public labor market datasets in Peru (INEI's *Encuesta Permanente de Empleo Naci
 
 This platform implements a reproducible, auditable, zero-billing-friendly data engineering workflow:
 
-1. **Auditable Ingestion (Bronze):** Official INEI EPEN Modulo 76 ZIP/CSV adapter (`ingestion/inei_epen_adapter.py`) and direct Parquet-to-BigQuery Sandbox loader (`ingestion/bq_loader.py`) with SHA-256 cryptographic lineage and append-only JSONL audit trails.
+1. **Auditable Ingestion (Bronze):** Official INEI EPEN Módulo 76 ZIP/CSV adapter (`ingestion/inei_epen_adapter.py`) and direct Parquet-to-BigQuery Sandbox loader (`ingestion/bq_loader.py`) with SHA-256 cryptographic lineage and append-only JSONL audit trails.
 2. **Portable Analytics Engineering (Silver -> Intermediate -> Gold):** Modular dbt models running identically on **DuckDB** (local/CI) and **BigQuery** (cloud) with enforced schema contracts (`int64`, `string`, `numeric`), expansion-factor weighted KPIs, QoQ/YoY deltas, macro-context enrichment, and **73 automated dbt checks**.
 3. **DevSecOps & CI/CD (GitHub Actions):** Least-privilege workflows (`permissions: contents: read`) running `pip-audit` (CVE scanning), `ruff` (Bandit `S` security rules), `sqlfluff` (SQL linting), `pytest`, `dbt build`, and scheduled weekly orchestration with 30-day audit artifact retention.
 4. **Governed AI Assistant, Analytics & Evals:** One-Page Agent Spec, Pydantic-validated read-only Tool Registry, bounded Agent Runtime with sliding memory and JSONL tracing, Gold-only schema grounding, sandboxed DuckDB execution (`read_only=True`, `enable_external_access=False`), temporal Out-of-Time ML + prescriptive What-If simulation, and an automated **10/10** security & accuracy benchmark (**100% adversarial block rate**).
@@ -105,7 +105,7 @@ peru-labor-data-platform/
 |   |-- bq_loader.py                   # Direct Parquet-to-BigQuery Sandbox loader (no GCS required)
 |   |-- config.py                      # Fail-fast Pydantic settings
 |   |-- epen_loader.py                 # Auditable CSV-to-Parquet Bronze loader
-|   |-- inei_epen_adapter.py           # Official INEI EPEN Modulo 76 ZIP/CSV mapper
+|   |-- inei_epen_adapter.py           # Official INEI EPEN Módulo 76 ZIP/CSV mapper
 |   `-- sample_data.py                 # Deterministic PII-free synthetic dataset for CI
 |-- text_to_sql/
 |   |-- agent_runtime.py               # Bounded multi-step runtime, sliding memory & JSONL tracing

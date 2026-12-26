@@ -280,7 +280,7 @@ def render_labor_insights_chart(
     fig.text(
         0.5,
         0.008,
-        "Fuente: INEI EPEN Modulo 76 (trimestres calendario no superpuestos). "
+        "Fuente: INEI EPEN Módulo 76 (trimestres calendario no superpuestos). "
         "Generado de forma auditable desde Gold marts (dbt + DuckDB/BigQuery).",
         ha="center",
         fontsize=8,

@@ -1,4 +1,4 @@
-"""Official INEI EPEN (Modulo 76) ZIP/CSV adapter into the auditable Bronze Parquet schema."""
+"""Official INEI EPEN (Módulo 76) ZIP/CSV adapter into the auditable Bronze Parquet schema."""
 
 import hashlib
 import zipfile
@@ -119,7 +119,7 @@ def transform_inei_epen_dataframe(
     run_id: str,
     ingested_at: str,
 ) -> pd.DataFrame:
-    """Map raw INEI EPEN Modulo 76 columns to the canonical PII-free Bronze schema."""
+    """Map raw INEI EPEN Módulo 76 columns to the canonical PII-free Bronze schema."""
     df = raw_df.copy()
     fa_col = _find_expansion_factor_col(list(df.columns))
 

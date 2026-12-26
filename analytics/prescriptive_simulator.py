@@ -84,7 +84,7 @@ def fetch_latest_occupied_cohorts(duckdb_path: Path) -> pd.DataFrame:
         df = conn.execute(LATEST_OCCUPIED_COHORTS_QUERY).fetchdf()
 
     if df.empty:
-        raise ValueError("No latest-quarter occupied cohorts found in stg_epen_empleo.")
+        raise ValueError("No latest-quarter occupied cohorts found in mart_labor_kpis_age_group.")
     return df
 
 

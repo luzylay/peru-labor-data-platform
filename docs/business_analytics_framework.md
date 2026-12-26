@@ -79,8 +79,8 @@ Clear ownership prevents broken pipelines, silent schema drift, and unauthorized
    - **Non-resident bias:** Strictly filtered to habitual residents (`RESIDENT == 1`) per official INEI methodology.
    - **Working-age bias:** Strictly restricted to valid working-age population (`14 <= age <= 98`, excluding missing code `99`).
    - **Unweighted sample bias:** All Gold rates and average incomes are weighted by the official quarterly expansion factor (`fa_*` -> `expansion_factor`).
-   - **Rolling-quarter double-counting bias:** INEI Modulo 76 publishes monthly rolling quarters (`Ene-Feb-Mar`, `Feb-Mar-Abr`, etc.) where adjacent archives repeat 100% of overlapping months (verified directly: 9,268 identical person-month rows repeated between Q1 and Feb-Mar-Abr 2026). Our pipeline ingests strictly non-overlapping calendar quarters (`Q1`, `Q2`, `Q3`, `Q4`) so every month is counted exactly once.
-   - **Historical schema drift (`C312`):** Prior to Q4 2023, INEI Modulo 76 did not include the `C312` SUNAT tax-registration field. The multi-year series intentionally starts at **Q4 2023 through Q2 2026** (11 consecutive calendar quarters, 110,447 records) to prevent an artificial informality distortion caused by missing schema columns.
+   - **Rolling-quarter double-counting bias:** INEI Módulo 76 publishes monthly rolling quarters (`Ene-Feb-Mar`, `Feb-Mar-Abr`, etc.) where adjacent archives repeat 100% of overlapping months (verified directly: 9,268 identical person-month rows repeated between Q1 and Feb-Mar-Abr 2026). Our pipeline ingests strictly non-overlapping calendar quarters (`Q1`, `Q2`, `Q3`, `Q4`) so every month is counted exactly once.
+   - **Historical schema drift (`C312`):** Prior to Q4 2023, INEI Módulo 76 did not include the `C312` SUNAT tax-registration field. The multi-year series intentionally starts at **Q4 2023 through Q2 2026** (11 consecutive calendar quarters, 110,447 records) to prevent an artificial informality distortion caused by missing schema columns.
 
 ---
 

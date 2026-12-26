@@ -10,7 +10,7 @@ For public-sector and regulatory labor data (**INEI EPEN**), predictability, zer
 
 ```mermaid
 flowchart LR
-    U["User Question"] --> M["Bounded Memory (Last N Turns, Anti Context-Rot)"]
+    U["User Question"] --> M["Bounded Memory (Last N Turns, Anti-Context-Rot)"]
     M --> R["Governed Agent Runtime (max_steps <= 5, default 3)"]
     R --> T1["Tool 1: inspect_gold_schema (Read-Only)"]
     R --> T2["Tool 2: query_gold_marts (Guardrails + DuckDB Sandbox)"]

@@ -1,4 +1,4 @@
-"""Unit tests for the official INEI EPEN Modulo 76 ZIP/CSV adapter."""
+"""Unit tests for the official INEI EPEN Módulo 76 ZIP/CSV adapter."""
 
 import json
 import zipfile
